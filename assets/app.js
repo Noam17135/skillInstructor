@@ -42,6 +42,15 @@
   };
 
   var GUIDES = [
+    { id: 'hebrew-captions', title: 'כתוביות בעברית, בלי פיסוק הפוך', short: 'למה הנקודה קופצת לתחילת השורה, ואיך מתקנים את זה פעם אחת.', color: '#9BE38A',
+      intro: 'מבקשים מ־Claude כתוביות בעברית, והנקודות וסימני השאלה מופיעים בצד הלא נכון של השורה. זו לא תקלה בסקיל, אלא באופן שבו נגנים ותוכנות עריכה מציגים עברית. התיקון לוקח דקה.',
+      why: 'רוב הנגנים ותוכנות העריכה מציגים כל שורת כתובית משמאל לימין. המילים בעברית עדיין נקראות נכון, אבל סימני הפיסוק בקצוות של השורה נצמדים לצד הלא נכון. הפתרון הוא תו נסתר בשם RLM, שאומר לנגן ״השורה הזאת מימין לשמאל״. הוא לא נראה על המסך.',
+      demo: ['שלום, מה נשמע?', '״ככה״ אמר דני.', 'נתראה מחר...'],
+      rule: 'בכל קובץ כתוביות בעברית (SRT או VTT), הוסף את התו U+200F (RLM) בתחילת כל שורת טקסט ובסופה. אל תוסיף אותו לשורות המספור ולשורות הזמנים.',
+      where: [['Claude Code', 'מדביקים פעם אחת דרך /memory, ומשם זה עובד בכל שיחה.'], ['אפליקציית Claude', 'מדביקים בהוראות של הפרויקט, או בהעדפות האישיות בהגדרות.']],
+      items: [['embedded-captions', 'יוצר כתוביות לסרטון של אדם מדבר. עם ההוראה שלמעלה, הפיסוק יוצא נכון.'], ['caption-qa', 'בודק קובץ SRT קיים לפני שמעלים: אורך שורות, שבירות ותזמון.']],
+      check: 'פותחים את הסרטון עם הכתוביות ומחפשים שורה שמסתיימת בסימן שאלה. אם הסימן בצד שמאל של השורה, כמו שצריך בעברית, זה עבד. אם התוכנה צורבת את הכתוביות לתוך הסרטון (למשל CapCut), בודקים בסרטון עצמו.',
+      skip: 'לא צריך סקיל נפרד ״לעברית״, ואין צורך בשני סקילים ליצירת כתוביות. סקיל אחד והוראה אחת מספיקים, ויותר מזה רק מבלבל את ה־AI.' },
     { id: 'small-business', title: 'הסקילים הכי טובים לבעלי עסק קטן', short: 'מיילים, חוזים ותזרים. שלושה סקילים שמכסים את רוב הניירת.', color: '#FFC2D1',
       intro: 'רוב הזמן של בעל עסק קטן הולך על מיילים, על חוזים ועל השאלה אם יהיה מספיק כסף בסוף החודש. שלושת הסקילים האלה מכסים את זה, כולם של Anthropic.',
       items: [['inbox', 'ממיין את התיבה למה שבאמת דורש אותך, ומנסח טיוטות שמחכות לאישור שלך.'], ['contract', 'בדיקה ראשונה של NDA או חוזה ספק לפני שמעבירים לעורך דין.'], ['cash', 'תחזית ל־30, 60 ו־90 יום, כדי לראות מראש חודש צפוף.']],
@@ -385,13 +394,22 @@
     return '<div class="wrap page" style="max-width:1000px;gap:28px;padding-top:12px"><a class="btn back" href="#/guides">' + ICON.back + 'כל המדריכים</a>' +
       '<article class="in" style="display:flex;flex-direction:column;gap:24px"><header class="box" style="background:' + g.color + ';box-shadow:5px 5px 0 var(--ink);border-radius:20px;padding:24px">' +
       '<h1 style="font-size:var(--h1);line-height:1">' + esc(g.title) + '</h1><p style="font-size:17px;font-weight:500">' + esc(g.intro) + '</p></header>' +
+      (g.why ? '<section class="box"><h2>למה זה קורה</h2><p style="font-size:16px;line-height:1.65">' + esc(g.why) + '</p>' +
+        '<div class="rtl-demo"><div><span class="lbl">לפני</span>' + g.demo.map(function (l) { return '<p dir="ltr">' + esc(l) + '</p>'; }).join('') + '</div>' +
+        '<div><span class="lbl ok">אחרי</span>' + g.demo.map(function (l) { return '<p dir="ltr">' + esc('\u200F' + l + '\u200F') + '</p>'; }).join('') + '</div></div>' +
+        '<span class="note">בשתי העמודות השורות מוצגות משמאל לימין, כמו ברוב הנגנים. ההבדל היחיד הוא התו הנסתר.</span></section>' : '') +
+      (g.rule ? '<section class="box shadow"><h2>התיקון: הוראה אחת להעתקה</h2><div class="rule-box"><p>' + esc(g.rule) + '</p>' +
+        '<button type="button" class="btn yellow" data-act="copy" data-v="' + esc(g.rule) + '">העתקה</button></div>' +
+        '<ul class="rule-where">' + g.where.map(function (w) { return '<li><b>' + esc(w[0]) + ':</b> ' + esc(w[1]).replace(/\/[a-z-]+/g, '<code class="ci">$&</code>') + '</li>'; }).join('') + '</ul></section>' : '') +
+      (g.items.length && g.why ? '<h2 style="font-size:var(--h3)">אילו סקילים להתקין</h2>' : '') +
       g.items.map(function (it, i) {
-        var s = byKey[it[0]]; if (!s) return '';
+        var s = byKey[it[0]] || byId[it[0]]; if (!s) return '';
         return '<section class="box" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:18px;padding:20px;border-radius:24px"><span class="num" style="width:50px;height:50px;background:var(--yellow)">' + (i + 1) + '</span>' +
           '<div style="flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:6px"><h2 style="font-size:21px">' + esc(s.title) + '</h2><span style="font-size:16px">' + esc(it[1]) + '</span>' +
           '<span style="font-size:13px;font-weight:600;color:var(--muted)">' + esc(s.by) + ' · ' + esc(s.evShort) + '</span></div>' +
           '<a class="btn pink" style="flex:1 1 150px;max-width:200px" href="#/skill/' + esc(s.id) + '">לעמוד הסקיל</a></section>';
       }).join('') +
+      (g.check ? '<section class="box"><h2>איך בודקים שזה עבד</h2><p style="font-size:16px;line-height:1.65">' + esc(g.check) + '</p></section>' : '') +
       '<section class="box" style="background:var(--red);padding:26px"><strong style="font-family:var(--head);font-weight:400;font-size:20px">מה לא צריך</strong><span style="font-size:16px;line-height:1.6">' + esc(g.skip) + '</span></section>' +
       '<a class="btn shadow" style="align-self:flex-start;min-height:44px" href="#/build">העבודה שלך שונה? <strong style="font-family:var(--head);font-weight:400">בנו סט משלכם</strong></a></article></div>';
   }
